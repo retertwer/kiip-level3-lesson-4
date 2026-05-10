@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 3 Lesson 4 Quiz - 교환과 환불</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Hanuman:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap');
+        body { font-family: 'Hanuman', serif; background-color: #f1f5f9; }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .btn-option:disabled { cursor: not-allowed; opacity: 0.8; }
+        .correct { background-color: #10b981 !important; color: white; border-color: #059669; }
+        .wrong { background-color: #ef4444 !important; color: white; border-color: #dc2626; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="p-4 md:p-6 lg:p-10">
+    <div id="app" class="max-w-2xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        <!-- Progress Bar -->
+        <div class="bg-gray-100 h-3">
+            <div id="progress" class="bg-gradient-to-r from-orange-400 to-red-500 h-3 transition-all duration-500" style="width: 0%"></div>
+        </div>
+
+        <div id="quiz-container" class="p-6 md:p-8">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h1 class="text-orange-600 font-bold text-sm uppercase tracking-widest">KIIP Level 3 - Lesson 4</h1>
+                    <span id="question-count" class="text-gray-400 text-xs font-medium">សំណួរទី 1/30</span>
+                </div>
+                <div class="flex gap-3">
+                    <button id="tts-btn" class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 hover:bg-orange-100 transition-all flex items-center justify-center shadow-sm" onclick="speakCurrentQuestion()">
+                        <i class="fas fa-volume-up text-xl"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area" class="mb-8">
+                <div class="bg-orange-50/50 p-6 rounded-2xl border border-orange-100 mb-4 shadow-inner">
+                    <p id="question-text" class="text-xl korean leading-relaxed text-gray-800 font-semibold"></p>
+                    <p id="question-translation" class="text-orange-900/60 text-sm mt-4 hidden border-t border-orange-100 pt-3 italic"></p>
+                </div>
+            </div>
+
+            <!-- Options Area -->
+            <div id="options-grid" class="grid grid-cols-1 gap-4">
+                <!-- Options will be generated here -->
+            </div>
+
+            <!-- Help Buttons (Power-ups) -->
+            <div id="power-ups" class="mt-10 flex flex-wrap gap-3 border-t border-gray-100 pt-8">
+                <button onclick="hintTranslate()" class="flex-1 min-w-[120px] bg-amber-50 text-amber-700 px-4 py-3 rounded-xl text-sm font-bold border border-amber-200 hover:shadow-md transition-all">
+                    <i class="fas fa-language mr-2"></i> បកប្រែសំណួរ
+                </button>
+                <button id="fifty-fifty" onclick="hintFiftyFifty()" class="flex-1 min-w-[120px] bg-blue-50 text-blue-700 px-4 py-3 rounded-xl text-sm font-bold border border-blue-200 hover:shadow-md transition-all">
+                    <i class="fas fa-magic mr-2"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="hintTranslateOptions()" class="flex-1 min-w-[120px] bg-emerald-50 text-emerald-700 px-4 py-3 rounded-xl text-sm font-bold border border-emerald-200 hover:shadow-md transition-all">
+                    <i class="fas fa-list-ul mr-2"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Explanation Area (Hidden initially) -->
+            <div id="explanation-area" class="mt-8 p-6 bg-gray-50 rounded-2xl border border-gray-200 hidden fade-in">
+                <h4 class="font-bold text-gray-800 mb-3 flex items-center text-lg">
+                    <i class="fas fa-lightbulb mr-2 text-yellow-500"></i> ការពន្យល់ (Explanation)
+                </h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-4">
+                    <!-- Dynamic content -->
+                </div>
+                <button onclick="nextQuestion()" class="w-full mt-8 bg-orange-600 text-white py-4 rounded-2xl font-bold hover:bg-orange-700 transition-all shadow-lg hover:shadow-orange-200 active:scale-95">
+                    សំណួរបន្ទាប់ <i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="p-10 text-center hidden fade-in">
+            <div class="mb-8">
+                <div class="w-28 h-28 bg-orange-100 text-orange-600 rounded-3xl flex items-center justify-center mx-auto text-5xl mb-6 shadow-xl rotate-3">
+                    <i class="fas fa-award"></i>
+                </div>
+                <h2 class="text-4xl font-black text-gray-800 tracking-tight">អបអរសាទរ!</h2>
+                <p class="text-gray-500 mt-3 text-lg">មេរៀនទី ៤៖ 교환과 환불</p>
+            </div>
+            
+            <div class="text-7xl font-black text-orange-600 mb-10 drop-shadow-sm" id="final-score">0%</div>
+            
+            <div class="grid grid-cols-2 gap-6 mb-10">
+                <div class="bg-emerald-50 p-6 rounded-2xl border border-emerald-100 shadow-sm">
+                    <p class="text-emerald-600 text-xs font-bold uppercase mb-1">ចម្លើយត្រូវ</p>
+                    <p class="text-3xl font-black text-emerald-700" id="correct-count">0</p>
+                </div>
+                <div class="bg-rose-50 p-6 rounded-2xl border border-rose-100 shadow-sm">
+                    <p class="text-rose-600 text-xs font-bold uppercase mb-1">ចម្លើយខុស</p>
+                    <p class="text-3xl font-black text-rose-700" id="wrong-count">0</p>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="location.reload()" class="w-full bg-orange-600 text-white py-5 rounded-2xl font-bold hover:bg-orange-700 transition-all shadow-xl hover:shadow-orange-200">
+                    <i class="fas fa-redo-alt mr-2"></i> ធ្វើតេស្តឡើងវិញ
+                </button>
+                <button onclick="reviewMode()" class="w-full bg-white text-orange-600 border-2 border-orange-600 py-5 rounded-2xl font-bold hover:bg-orange-50 transition-all">
+                    <i class="fas fa-search-plus mr-2"></i> ពិនិត្យមើលចម្លើយឡើងវិញ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Vocabulary & Grammar (1-10)
+            {
+                q: "가: 어제 산 구두가 발이 너무 아파요.<br>나: 그럼 다른 신발로 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 보세요.",
+                options: ["환불해", "교환해", "결제해", "취소해"],
+                ans: 1,
+                trans: "가: ស្បែកជើងដែលទិញម្សិលមិញធ្វើឱ្យឈឺជើងខ្លាំងណាស់។<br>나: បើអីចឹង សាក ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ជាស្បែកជើងផ្សេងទៅ។",
+                optTrans: ["បង្វិលលុយវិញ", "ដោះដូរ", "បង់ប្រាក់", "បោះបង់/លុបចោល"],
+                explain: "ការយករបស់ដែលទិញហើយទៅដូរយករបស់ផ្សេង ហៅថា 교환 (ការដោះដូរ)។",
+                breakdown: "• 교환하다 (ដោះដូរទំនិញ)<br>• 환불하다 (បង្វិលលុយវិញ)<br>• 발이 아프다 (ឈឺជើង)"
+            },
+            {
+                q: "가: 이 영화 어때요? 재미있어요?<br>나: 네, 아주 재미있어요. 한번 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["볼 만해요", "보았어요", "볼 거예요", "보지 마세요"],
+                ans: 0,
+                trans: "가: តើរឿងនេះយ៉ាងម៉េចដែរ? សប្បាយមើលទេ?<br>나: បាទ/ចាស សប្បាយមើលណាស់។ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។",
+                optTrans: ["សមនឹងមើល/គួរតែមើល", "បានមើលហើយ", "នឹងមើល", "កុំមើល"],
+                explain: "វេយ្យាករណ៍ -을 만하다 ប្រើដើម្បីបង្ហាញថាអ្វីមួយមានតម្លៃ ឬសមនឹងធ្វើ (Worth doing)។",
+                breakdown: "• -을 만하다 (សមនឹង.../គួរតែ.../អាច...បាន)<br>• 재미있다 (សប្បាយ/ជក់ចិត្ត)"
+            },
+            {
+                q: "가: 옷을 왜 안 샀어요?<br>나: 디자인은 예쁜데 사이즈가 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 그냥 왔어요.",
+                options: ["작아 가지고", "작을 만해서", "작지만", "작아도"],
+                ans: 0,
+                trans: "가: ហេតុអ្វីបានជាមិនទិញខោអាវ?<br>나: ម៉ូតវាស្អាត តែ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ទំហំវាឆ្មារពេក ក៏ត្រឡប់មកវិញតែម្តងទៅ។",
+                optTrans: ["ដោយសារតែតូចពេក", "សមនឹងតូច", "ទោះបីជាតូច", "ទោះជាតូចក៏ដោយ"],
+                explain: "វេយ្យាករណ៍ -어 가지고 ប្រើក្នុងសម្តីនិយាយដើម្បីបញ្ជាក់ពីមូលហេតុ ឬលំដាប់នៃសកម្មភាព។",
+                breakdown: "• -어 가지고 (ហើយក៏.../ដោយសារតែ...)<br>• 사이즈 (ទំហំ/Size)<br>• 그냥 (តែម្តង/ធម្មតា)"
+            },
+            {
+                q: "가: 물건을 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 할 때는 영수증이 꼭 있어야 해요.<br>나: 아, 그렇군요. 버리지 말아야겠어요.",
+                options: ["환불", "결제", "배송", "포장"],
+                ans: 0,
+                trans: "가: ពេលចង់ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ទំនិញ គឺដាច់ខាតត្រូវតែមានវិក្កយបត្រ។<br>나: អូ បាទ/ចាស អីចឹងមែន។ ខ្ញុំមិនត្រូវបោះវាចោលទេ។",
+                optTrans: ["បង្វិលលុយវិញ", "បង់ប្រាក់", "ការដឹកជញ្ជូន", "ការខ្ចប់"],
+                explain: "영수증 (វិក្កយបត្រ) គឺចាំបាច់បំផុតសម្រាប់ការសុំបង្វិលលុយវិញ (환불)។",
+                breakdown: "• 영수증 (វិក្កយបត្រ/Receipt)<br>• 환불 (បង្វិលលុយវិញ)"
+            },
+            {
+                q: "가: 요즘 볼 만한 드라마가 있어요?<br>나: '오징어 게임'이 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 한번 보세요.",
+                options: ["재미있을 만하니까", "재미있어 가지고", "재미있으니까", "재미있어"],
+                ans: 1,
+                trans: "가: តើសព្វថ្ងៃមានរឿងភាគណាគួរឱ្យមើលទេ?<br>나: រឿង 'Squid Game' ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) សប្បាយមើលណាស់ សាកមើលទៅ។",
+                optTrans: ["សមនឹងសប្បាយ", "ដោយសារតែសប្បាយមើល", "ពីព្រោះសប្បាយ", "សប្បាយ"],
+                explain: "ប្រើ -어 가지고 ដើម្បីផ្តល់ហេតុផលក្នុងន័យស្និទ្ធស្នាល ឬនិយាយធម្មតា។",
+                breakdown: "• 재미있다 (សប្បាយ)<br>• 드라마 (រឿងភាគ)"
+            },
+            {
+                q: "가: 이 핸드폰 살까요?<br>나: 네, 가격은 좀 비싸지만 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["살 만해요", "사 가지고", "살 거예요", "사지 마세요"],
+                ans: 0,
+                trans: "가: តើខ្ញុំគួរទិញទូរស័ព្ទនេះទេ?<br>나: បាទ/ចាស តម្លៃរាងថ្លៃបន្តិចមែន តែវា ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។",
+                optTrans: ["សមនឹងទិញ/គួរតែទិញ", "ទិញហើយក៏", "នឹងទិញ", "កុំទិញ"],
+                explain: "-을 만하다 បញ្ជាក់ថាគុណភាពផលិតផលល្អ សមនឹងតម្លៃដែលត្រូវចំណាយ។",
+                breakdown: "• 비싸다 (ថ្លៃ)<br>• 살 만하다 (សមនឹងទិញ/អាចទិញបាន)"
+            },
+            {
+                q: "가: 결제는 무엇으로 하시겠어요?<br>나: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )(으)로 할게요. 여기 있어요.",
+                options: ["신용카드", "영수증", "택배", "포인트"],
+                ans: 0,
+                trans: "가: តើអ្នកចង់បង់ប្រាក់តាមអ្វីដែរ?<br>나: ខ្ញុំបង់តាម ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។ នេះបាទ/ចាស។",
+                optTrans: ["កាតឥណទាន", "វិក្កយបត្រ", "សេវាដឹកជញ្ជូន", "ពិន្ទុសន្សំ"],
+                explain: "신용카드 (កាតឥណទាន) គឺជាមធ្យោបាយបង់ប្រាក់ (결제 수단) មួយប្រភេទ។",
+                breakdown: "• 결제 (ការបង់ប្រាក់)<br>• 신용카드 (Credit Card)"
+            },
+            {
+                q: "가: 왜 늦었어요?<br>나: 차가 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 좀 늦었어요. 죄송합니다.",
+                options: ["막혀 가지고", "막힐 만해서", "막히지만", "막혀도"],
+                ans: 0,
+                trans: "가: ហេតុអ្វីបានជាមកយឺត?<br>나: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ស្ទះផ្លូវពេក ទើបមកយឺតបន្តិច។ សូមទោសបាទ/ចាស។",
+                optTrans: ["ដោយសារតែស្ទះផ្លូវ", "សមនឹងស្ទះផ្លូវ", "ទោះបីជាស្ទះផ្លូវ", "ទោះជាស្ទះផ្លូវក៏ដោយ"],
+                explain: "ប្រើ -어 가지고 ដើម្បីបញ្ជាក់ពីមូលហេតុដែលនាំឱ្យមានលទ្ធផល (មកយឺត)។",
+                breakdown: "• 차가 막히다 (ស្ទះផ្លូវ)<br>• 늦다 (យឺត)"
+            },
+            {
+                q: "물건에 문제가 있으면 일주일 안에 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )이/가 가능합니다.",
+                options: ["반품", "결제", "적립", "할인"],
+                ans: 0,
+                trans: "ប្រសិនបើទំនិញមានបញ្ហា អ្នកអាច ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ក្នុងអំឡុងពេលមួយសប្តាហ៍បាន។",
+                optTrans: ["សងទំនិញវិញ/ប្តូរវិញ", "បង់ប្រាក់", "សន្សំពិន្ទុ", "បញ្ចុះតម្លៃ"],
+                explain: "반품 (Return/ការសងទំនិញវិញ) ធ្វើឡើងនៅពេលទំនិញមានបញ្ហា ឬមិនពេញចិត្ត។",
+                breakdown: "• 반품하다 (សងទំនិញវិញ)<br>• 일주일 안에 (ក្នុងរង្វង់មួយសប្តាហ៍)"
+            },
+            {
+                q: "가: 이 책 읽어 봤어요?<br>나: 아니요, 아직 안 읽어 봤는데 읽어 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 아세요?",
+                options: ["볼 만한지", "볼지", "보는지", "봤는지"],
+                ans: 0,
+                trans: "가: តើអ្នកបានអានសៀវភៅនេះហើយឬនៅ?<br>나: អត់ទេ មិនទាន់បានអានទេ ប៉ុន្តែតើអ្នកដឹងថាវា ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ដែរឬទេ?",
+                optTrans: ["សមនឹងអាន/គួរអានដែរឬទេ", "នឹងអានទេ", "អានទេ", "បានអានហើយឬនៅ"],
+                explain: "ប្រើ -을 만하다 ជាមួយ -는지 알다 ដើម្បីសួររកយោបល់។",
+                breakdown: "• -을 만한지 (ថាតើសមនឹង...ដែរឬទេ)"
+            },
+
+            // Reading Comprehension (11-25)
+            {
+                q: "[11-12] 다음 글을 읽고 물음에 답하십시오.<br><br>저는 지난주에 인터넷 쇼핑몰에서 티셔츠를 하나 샀습니다. 디자인이 마음에 들어서 샀는데, 어제 옷을 받아 보니 사이즈가 너무 작았습니다. 그래서 오늘 쇼핑몰에 전화해서 다른 사이즈로 ( &nbsp; ㉠ &nbsp; )을/를 신청했습니다. 다행히 재고가 있어서 내일 새 옷을 보내 준다고 합니다.",
+                options: ["환불", "교환", "취소", "결제"],
+                ans: 1,
+                trans: "[11-12] អានអត្ថបទខាងក្រោម៖<br>កាលពីសប្តាហ៍មុន ខ្ញុំបានទិញអាវយឺតមួយតាមអុីនធឺណិត។ ខ្ញុំទិញវាដោយសារតែពេញចិត្តម៉ូត តែដល់ពេលទទួលខោអាវម្សិលមិញ ឃើញថាទំហំវាឆ្មារពេក។ ដូច្នេះហើយ ថ្ងៃនេះខ្ញុំបានខលទៅហាង ហើយសុំ ( &nbsp; ㉠ &nbsp; ) ប្តូរទំហំផ្សេង។ សំណាងល្អ ដោយសារមានទំនិញក្នុងស្តុក គេថាស្អែកនឹងផ្ញើអាវថ្មីមកឱ្យ។",
+                optTrans: ["បង្វិលលុយ", "ដោះដូរ", "បោះបង់", "បង់ប្រាក់"],
+                explain: "ការប្តូរទំហំ (사이즈 변경) គឺត្រូវប្រើពាក្យ 교환 (ការដោះដូរ)។",
+                breakdown: "• 디자인 (ម៉ូត)<br>• 마음에 들다 (ពេញចិត្ត)<br>• 재고 (ទំនិញក្នុងស្តុក)"
+            },
+            {
+                q: "위 글의 내용과 같은 것은 무엇입니까?",
+                options: ["이 사람은 어제 옷을 주문했습니다.", "이 사람은 옷의 디자인이 마음에 안 듭니다.", "이 사람은 내일 새 옷을 받을 것입니다.", "이 사람은 사이즈가 커서 교환을 했습니다."],
+                ans: 2,
+                trans: "តើខ្លឹមសារមួយណាដែលត្រូវនឹងអត្ថបទខាងលើ?",
+                optTrans: ["អ្នកនេះបានកុម្ម៉ង់ខោអាវម្សិលមិញ។", "អ្នកនេះមិនពេញចិត្តម៉ូតខោអាវទេ។", "អ្នកនេះនឹងទទួលបានអាវថ្មីនៅថ្ងៃស្អែក។", "អ្នកនេះប្តូរខោអាវដោយសារតែវាធំពេក។"],
+                explain: "ក្នុងអត្ថបទបញ្ជាក់ថា គេនឹងផ្ញើអាវថ្មីឱ្យនៅថ្ងៃស្អែក (내일 새 옷을 보내 준다고 합니다)។",
+                breakdown: "• 주문하다 (កុម្ម៉ង់/បញ្ជាទិញ)<br>• 보내 주다 (ផ្ញើឱ្យ)"
+            },
+            {
+                q: "가: 제주도는 어때요? 갈 만한 곳이 많아요?<br>나: 네, 경치가 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 갈 만한 곳이 아주 많아요.",
+                options: ["아름다워 가지고", "아름다울 만해서", "아름답지만", "아름다워도"],
+                ans: 0,
+                trans: "가: តើកោះជេជូយ៉ាងម៉េចដែរ? មានកន្លែងគួរឱ្យទៅច្រើនទេ?<br>나: បាទ/ចាស ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ទេសភាពស្អាតខ្លាំងណាស់ ទើបមានកន្លែងគួរឱ្យទៅច្រើន។",
+                optTrans: ["ដោយសារតែស្រស់ស្អាត", "សមនឹងស្អាត", "ទោះបីជាស្អាត", "ទោះជាស្អាតក៏ដោយ"],
+                explain: "-어 가지고 បញ្ជាក់ពីមូលហេតុនៃទេសភាពស្អាត ដែលនាំឱ្យមានកន្លែងគួរឱ្យទៅច្រើន។",
+                breakdown: "• 경치 (ទេសភាព)<br>• 갈 만한 곳 (កន្លែងគួរឱ្យទៅ/Worth going)"
+            },
+            {
+                q: "백화점에서 물건을 사고 결제할 때 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )을/를 받으면 나중에 교환이나 환불을 할 때 편리합니다.",
+                options: ["영수증", "포인트", "택배", "할인권"],
+                ans: 0,
+                trans: "ពេលទិញទំនិញនៅផ្សារទំនើប ប្រសិនបើអ្នកទទួល ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) វានឹងងាយស្រួលសម្រាប់ការដោះដូរ ឬបង្វិលលុយវិញនៅពេលក្រោយ។",
+                optTrans: ["វិក្កយបត្រ", "ពិន្ទុ", "សេវាដឹកជញ្ជូន", "ប័ណ្ណបញ្ចុះតម្លៃ"],
+                explain: "វិក្កយបត្រ (영수증) គឺជាភស្តុតាងសំខាន់សម្រាប់ការដោះដូរទំនិញ។",
+                breakdown: "• 편리하다 (ងាយស្រួល/មានផាសុកភាព)<br>• 나중에 (នៅពេលក្រោយ)"
+            },
+            {
+                q: "[អត្ថបទ] 한국의 대형 마트나 백화점에서는 물건을 산 후 일주일 이내에 영수증을 가지고 가면 교환이나 환불이 가능합니다. 하지만 물건을 사용했거나 포장을 뜯었을 경우에는 불가능할 수도 있습니다.<br><br>질문: 교환이나 환불이 안 되는 경우는?",
+                options: ["일주일 이내일 때", "영수증이 있을 때", "물건을 사용했을 때", "디자인이 마음에 안 들 때"],
+                ans: 2,
+                trans: "[អត្ថបទ] នៅផ្សារទំនើបធំៗក្នុងប្រទេសកូរ៉េ អ្នកអាចដោះដូរ ឬបង្វិលលុយវិញបាន ប្រសិនបើអ្នកកាន់វិក្កយបត្រទៅក្នុងរង្វង់មួយសប្តាហ៍។ ប៉ុន្តែ ប្រសិនបើអ្នកបានប្រើប្រាស់ទំនិញនោះ ឬបានហែកកញ្ចប់វេចខ្ចប់ហើយនោះ វាមិនអាចធ្វើទៅបានឡើយ។<br><br>សំណួរ៖ តើករណីមួយណាដែល 'មិនអាច' ដោះដូរ ឬបង្វិលលុយវិញបាន?",
+                optTrans: ["ក្នុងរង្វង់មួយសប្តាហ៍", "ពេលមានវិក្កយបត្រ", "ពេលប្រើប្រាស់ទំនិញរួច", "ពេលមិនពេញចិត្តម៉ូត"],
+                explain: "ក្នុងអត្ថបទបញ្ជាក់ថា ប្រសិនបើប្រើប្រាស់ (물건을 사용했거나) គឺមិនអាចដោះដូរបានឡើយ។",
+                breakdown: "• 이내 (ក្នុងរង្វង់/មិនលើសពី)<br>• 뜯다 (ហែក/បើកកញ្ចប់)"
+            },
+            {
+                q: "가: 요즘 날씨가 너무 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 밖에 나가기가 싫어요.<br>나: 맞아요. 너무 더워요.",
+                options: ["더워 가지고", "더울 만해서", "더워도", "덥지만"],
+                ans: 0,
+                trans: "가: សព្វថ្ងៃ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) អាកាសធាតុក្តៅខ្លាំងពេក ខ្ញុំមិនចង់ចេញក្រៅទាល់តែសោះ។<br>나: ត្រូវហើយ។ ក្តៅខ្លាំងណាស់។",
+                optTrans: ["ដោយសារតែក្តៅពេក", "សមនឹងក្តៅ", "ទោះជាក្តៅក៏ដោយ", "ទោះបីជាក្តៅ"],
+                explain: "-어 가지고 បញ្ជាក់ពីមូលហេតុដែលនាំឱ្យមិនចង់ចេញក្រៅ។",
+                breakdown: "• 밖에 나가다 (ចេញក្រៅ)<br>• 싫다 (ស្អប់/មិនចង់)"
+            },
+            {
+                q: "가: 한국어 공부 어때요?<br>나: 좀 힘들지만 배울 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ). 재미있거든요.",
+                options: ["만해요", "가지고", "거예요", "마세요"],
+                ans: 0,
+                trans: "가: តើការរៀនភាសាកូរ៉េយ៉ាងម៉េចដែរ?<br>나: ហត់បន្តិចមែន តែវា ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។ ព្រោះវាសប្បាយរៀន។",
+                optTrans: ["សមនឹងរៀន/គួររៀន", "រៀនហើយក៏", "នឹងរៀន", "កុំរៀន"],
+                explain: "-을 만하다 បង្ហាញថាទោះបីជាពិបាក តែវាមានប្រយោជន៍ និងតម្លៃសមនឹងរៀន។",
+                breakdown: "• 힘들다 (ហត់/ពិបាក)<br>• 재미있다 (សប្បាយ)"
+            },
+            {
+                q: "가: 어제 왜 전화를 안 받았어요?<br>나: 너무 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 일찍 잤어요. 미안해요.",
+                options: ["피곤해 가지고", "피곤할 만해서", "피곤하지만", "피곤해도"],
+                ans: 0,
+                trans: "가: ហេតុអ្វីម្សិលមិញមិនលើកទូរស័ព្ទ?<br>나: ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ហត់ពេក ក៏គេងលឿនទៅ។ សុំទោសណា។",
+                optTrans: ["ដោយសារតែហត់ពេក", "សមនឹងហត់", "ទោះបីជាហត់", "ទោះជាហត់ក៏ដោយ"],
+                explain: "ប្រើ -어 가지고 ដើម្បីផ្តល់ហេតុផលក្នុងសម្តីនិយាយធម្មតា។",
+                breakdown: "• 피곤하다 (ហត់នឿយ)<br>• 일찍 자다 (គេងលឿន)"
+            },
+            {
+                q: "가: 이 식당 어때요?<br>나: 가격도 싸고 맛도 있어서 한번 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["가 볼 만해요", "가 가지고", "가 볼 거예요", "가지 마세요"],
+                ans: 0,
+                trans: "가: តើហាងបាយនេះយ៉ាងម៉េចដែរ?<br>나: តម្លៃក៏ថោក ហើយរសជាតិក៏ឆ្ងាញ់ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។",
+                optTrans: ["សមនឹងទៅសាក/គួរទៅសាក", "ទៅហើយក៏", "នឹងទៅសាក", "កុំទៅ"],
+                explain: "가 볼 만하다 គឺជាកន្សោមពាក្យមានន័យថា គួរតែសាកល្បងទៅ (Worth visiting)។",
+                breakdown: "• 가격이 싸다 (តម្លៃថោក)<br>• 맛있다 (ឆ្ងាញ់)"
+            },
+            {
+                q: "가: 인터넷으로 쇼핑하면 어떤 점이 좋아요?<br>나: 집에서 물건을 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 수 있어서 편리해요.",
+                options: ["배송받을", "환불할", "결제할", "취소할"],
+                ans: 0,
+                trans: "가: តើការទិញទំនិញតាមអុីនធឺណិតមានចំណុចល្អអ្វីខ្លះ?<br>나: វាមានភាពងាយស្រួល ព្រោះយើងអាច ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ទំនិញដល់ផ្ទះ។",
+                optTrans: ["ទទួលការដឹកជញ្ជូន", "បង្វិលលុយ", "បង់ប្រាក់", "បោះបង់"],
+                explain: "배송받다 (ទទួលការដឹកជញ្ជូន) គឺជាអត្ថប្រយោជន៍ចម្បងនៃការទិញទំនិញអនឡាញ។",
+                breakdown: "• 인터넷 쇼핑 (Shopping តាមអុីនធឺណិត)<br>• 편리하다 (ងាយស្រួល)"
+            },
+            {
+                q: "물건을 살 때 가격이 저렴한 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 품질을 잘 확인해야 합니다.",
+                options: ["대신에", "지는", "어지는", "어지기"],
+                ans: 0,
+                trans: "នៅពេលទិញទំនិញ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) តម្លៃថោក អ្នកត្រូវតែពិនិត្យគុណភាពឱ្យបានច្បាស់លាស់។",
+                optTrans: ["ជំនួសឱ្យ/ជាថ្នូរនឹង (ទោះបីជា)", "ដែលប្រែជា", "ប្រែជា", "ការប្រែជា"],
+                explain: "ប្រើ -는 대신에 ដើម្បីបង្ហាញពីការដោះដូររវាងតម្លៃ និងគុណភាព។",
+                breakdown: "• 저렴하다 (តម្លៃថោក/សមរម្យ)<br>• 품질 (គុណភាព)"
+            },
+            {
+                q: "가: 이 가방을 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 싶은데 영수증이 없어도 돼요?<br>나: 아니요, 영수증이 없으면 안 됩니다.",
+                options: ["환불하고", "결제하고", "적립하고", "할인받고"],
+                ans: 0,
+                trans: "가: ខ្ញុំចង់ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) កាបូបនេះ តើគ្មានវិក្កយបត្របានទេ?<br>나: អត់ទេ បើគ្មានវិក្កយបត្រគឺមិនបានឡើយ។",
+                optTrans: ["បង្វិលលុយ", "បង់ប្រាក់", "សន្សំពិន្ទុ", "ទទួលការបញ្ចុះតម្លៃ"],
+                explain: "ការសុំបង្វិលលុយវិញ (환불) ដាច់ខាតត្រូវមានវិក្កយបត្រ។",
+                breakdown: "• 영수증 (វិក្កយបត្រ)<br>• -고 싶다 (ចង់...)"
+            },
+            {
+                q: "옷을 사서 입어 봤는데 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )이/가 마음에 안 들어서 교환을 했습니다.",
+                options: ["색상", "결제", "배송", "포인트"],
+                ans: 0,
+                trans: "ទិញខោអាវមកសាកស្លៀកហើយ តែ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) មិនពេញចិត្ត ក៏បានយកទៅដូរវិញ។",
+                optTrans: ["ពណ៌", "ការបង់ប្រាក់", "ការដឹកជញ្ជូន", "ពិន្ទុ"],
+                explain: "색상 (ពណ៌) គឺជាមូលហេតុមួយដែលនាំឱ្យមានការដោះដូរ (교환)។",
+                breakdown: "• 색상 (ពណ៌/Color)<br>• 교환하다 (ដោះដូរ)"
+            },
+            {
+                q: "가: 왜 그렇게 화가 났어요?<br>나: 동생이 제 컴퓨터를 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) 화가 났어요.",
+                options: ["고장 내 가지고", "고장 낼 만해서", "고장 냈지만", "고장 내도"],
+                ans: 0,
+                trans: "가: ហេតុអ្វីបានជាខឹងខ្លាំងម្ល៉េះ?<br>나: ខឹងព្រោះតែប្អូន ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ) ធ្វើឱ្យខូចកុំព្យូទ័ររបស់ខ្ញុំ។",
+                optTrans: ["ដោយសារតែធ្វើឱ្យខូច", "សមនឹងធ្វើឱ្យខូច", "ទោះបីជាធ្វើឱ្យខូច", "ទោះជាធ្វើឱ្យខូចក៏ដោយ"],
+                explain: "ប្រើ -어 가지고 ដើម្បីបញ្ជាក់ពីមូលហេតុនៃកំហឹង។",
+                breakdown: "• 고장 내다 (ធ្វើឱ្យខូច)<br>• 화가 나다 (ខឹង)"
+            },
+            {
+                q: "가: 이번 주말에 서울 근처로 여행 가려고 하는데 어디가 좋아요?<br>나: 남한산성이 산책하기도 좋고 ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ).",
+                options: ["가 볼 만해요", "가 가지고", "가 볼 거예요", "가지 마세요"],
+                ans: 0,
+                trans: "가: ចុងសប្តាហ៍នេះ ខ្ញុំចង់ទៅលេងក្បែរៗសេអ៊ូល តើទៅណាទើបល្អ?<br>나: ភ្នំ Namhansansung ងាយស្រួលដើរលេង ហើយក៏ ( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )។",
+                optTrans: ["សមនឹងទៅ/គួរតែទៅលេង", "ទៅហើយក៏", "នឹងទៅ", "កុំទៅ"],
+                explain: "ប្រើ 가 볼 만하다 ដើម្បីណែនាំទីកន្លែងដែលល្អសម្រាប់ដើរលេង។",
+                breakdown: "• 산책하다 (ដើរហាត់ប្រាណ/ដើរកម្សាន្ត)<br>• 여행 (ដំណើរកម្សាន្ត)"
+            },
+
+            // Culture & Social Knowledge (26-30)
+            {
+                q: "한국에서 물건을 교환하거나 환불할 때 가장 중요한 것은?",
+                options: ["영수증", "포인트 카드", "가방", "선물"],
+                ans: 0,
+                trans: "តើអ្វីដែលសំខាន់បំផុតនៅពេលដោះដូរ ឬបង្វិលលុយវិញនៅកូរ៉េ?",
+                optTrans: ["វិក្កយបត្រ", "កាតសន្សំពិន្ទុ", "កាបូប", "កាដូ"],
+                explain: "영수증 (វិក្កយបត្រ) គឺជាភស្តុតាងដែលបញ្ជាក់ថាអ្នកបានទិញទំនិញនោះពិតប្រាកដ។",
+                breakdown: "• 가장 중요하다 (សំខាន់បំផុត)"
+            },
+            {
+                q: "다음 중 교환이나 환불이 '불가능한' 경우는?",
+                options: ["일주일 이내에 영수증을 가져간 경우", "물건을 사용하지 않고 포장도 그대로인 경우", "물건을 사용했거나 포장을 뜯은 경우", "사이즈가 마음에 안 드는 경우"],
+                ans: 2,
+                trans: "តើករណីមួយណាដែល 'មិនអាច' ដោះដូរ ឬបង្វិលលុយវិញបាន?",
+                optTrans: ["យកវិក្កយបត្រទៅក្នុងរង្វង់មួយសប្តាហ៍", "មិនទាន់បានប្រើប្រាស់ និងវេចខ្ចប់នៅដដែល", "បានប្រើប្រាស់ទំនិញ ឬបានហែកកញ្ចប់វេចខ្ចប់", "មិនពេញចិត្តទំហំ"],
+                explain: "ប្រសិនបើទំនិញត្រូវបានប្រើប្រាស់រួច ឬហែកកញ្ចប់ (포장을 뜯다) គឺមិនអាចដោះដូរបានឡើយ។",
+                breakdown: "• 불가능하다 (មិនអាចទៅរួច/Impossible)"
+            },
+            {
+                q: "한국의 편의점이나 마트에서 물건을 살 때 봉투가 필요하면 어떻게 합니까?",
+                options: ["공짜로 준다.", "돈을 내고 사야 한다.", "집에서 가져와야만 한다.", "물건을 많이 사면 그냥 준다."],
+                ans: 1,
+                trans: "នៅកូរ៉េ ពេលទិញទំនិញនៅម៉ាត ឬផ្សារទំនើប បើអ្នកត្រូវការថង់យួរ តើត្រូវធ្វើដូចម្តេច?",
+                optTrans: ["គេឱ្យហ្វ្រី។", "ត្រូវតែបង់លុយទិញ។", "ត្រូវតែយកមកពីផ្ទះទើបបាន។", "បើទិញច្រើនគេឱ្យទទេរៗ។",],
+                explain: "នៅកូរ៉េ ដើម្បីកាត់បន្ថយប្លាស្ទិក គឺត្រូវបង់លុយទិញថង់យួរ (Environment protection policy)។",
+                breakdown: "• 봉투 (ថង់យួរ/Envelop)<br>• 돈을 내다 (បង់ប្រាក់)"
+            },
+            {
+                q: "결제 수단 중 '포인트'에 대한 설명으로 옳은 것은?",
+                options: ["현금처럼 사용할 수 있는 적립금이다.", "반드시 신용카드가 있어야 한다.", "일주일이 지나면 없어진다.", "가족끼리만 사용할 수 있다."],
+                ans: 0,
+                trans: "តើការពណ៌នាអំពី 'Point (ពិន្ទុសន្សំ)' ក្នុងចំណោមមធ្យោបាយបង់ប្រាក់មួយណាត្រឹមត្រូវ?",
+                optTrans: ["ជាប្រាក់សន្សំដែលអាចប្រើប្រាស់បានដូចលុយសុទ្ធ។", "ដាច់ខាតត្រូវតែមានកាតឥណទាន។", "លើសពីមួយសប្តាហ៍វានឹងបាត់អស់។", "ប្រើបានតែក្នុងរង្វង់សមាជិកគ្រួសារប៉ុណ្ណោះ។"],
+                explain: "포인트 (Point) គឺជាប្រាក់សន្សំ (적립금) ដែលយើងអាចយកមកប្រើទិញទំនិញបានដូចលុយ។",
+                breakdown: "• 현금 (លុយសុទ្ធ)<br>• 적립금 (ប្រាក់សន្សំ/ពិន្ទុសន្សំ)"
+            },
+            {
+                q: "인터넷 쇼핑몰에서 물건을 살 때 주의할 점이 아닌 것은?",
+                options: ["사이즈와 색상을 확인한다.", "배송비를 확인한다.", "영수증을 버린다.", "다른 사람들의 후기를 읽어 본다."],
+                ans: 2,
+                trans: "តើអ្វីដែល 'មិនមែន' ជាចំណុចត្រូវប្រុងប្រយ័ត្នពេលទិញទំនិញតាមអុីនធឺណិត?",
+                optTrans: ["ពិនិត្យទំហំ និងពណ៌។", "ពិនិត្យថ្លៃដឹកជញ្ជូន។", "បោះវិក្កយបត្រចោល។", "អានការផ្តល់មតិ (Review) របស់អ្នកដទៃ។"],
+                explain: "ទោះបីជាទិញតាមអនឡាញ ក៏ត្រូវរក្សាទុកវិក្កយបត្រ (Electronic receipt) សម្រាប់ករណីដោះដូរដែរ។",
+                breakdown: "• 후기 (ការផ្តល់មតិ/Review)<br>• 확인하다 (ពិនិត្យ/Check)"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let wrongAnswers = 0;
+        let selectedOption = null;
+        let userAnswers = [];
+
+        function initQuiz() {
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-count').innerText = `សំណួរទី ${currentQuestionIndex + 1}/30`;
+            document.getElementById('question-text').innerHTML = q.q;
+            document.getElementById('question-translation').innerText = q.trans;
+            document.getElementById('question-translation').classList.add('hidden');
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option w-full p-5 text-left border-2 border-gray-100 rounded-2xl hover:border-orange-400 hover:bg-orange-50 transition-all korean flex flex-col group';
+                btn.innerHTML = `
+                    <span class="text-lg font-medium text-gray-700 group-hover:text-orange-700">${opt}</span>
+                    <span class="option-trans text-sm text-gray-400 hidden mt-2 italic">${q.optTrans[index]}</span>
+                `;
+                btn.onclick = () => selectOption(index);
+                optionsGrid.appendChild(btn);
+            });
+
+            document.getElementById('explanation-area').classList.add('hidden');
+            document.getElementById('progress').style.width = `${((currentQuestionIndex + 1) / 30) * 100}%`;
+            document.getElementById('fifty-fifty').disabled = false;
+            document.getElementById('fifty-fifty').classList.remove('opacity-50');
+            selectedOption = null;
+        }
+
+        function selectOption(index) {
+            if (selectedOption !== null) return;
+            
+            selectedOption = index;
+            const q = questions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.btn-option');
+            
+            userAnswers[currentQuestionIndex] = index;
+
+            if (index === q.ans) {
+                buttons[index].classList.add('correct');
+                correctAnswers++;
+            } else {
+                buttons[index].classList.add('wrong');
+                buttons[q.ans].classList.add('correct');
+                wrongAnswers++;
+            }
+
+            showFullExplanation();
+        }
+
+        function showFullExplanation() {
+            const q = questions[currentQuestionIndex];
+            const expArea = document.getElementById('explanation-area');
+            const expContent = document.getElementById('explanation-content');
+            
+            expContent.innerHTML = `
+                <div class="bg-white p-4 rounded-xl border border-orange-100 shadow-sm">
+                    <p class="text-orange-800 font-bold mb-2">បកប្រែសំណួរ៖</p>
+                    <p class="text-gray-600 italic">${q.trans}</p>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-xl border border-orange-100">
+                    <p class="text-orange-800 font-bold mb-2">ការពន្យល់៖</p>
+                    <p class="text-gray-700">${q.explain}</p>
+                </div>
+                <div class="grid grid-cols-1 gap-2">
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-tighter">បំបែកពាក្យសព្ទសំខាន់ៗ៖</p>
+                    <div class="text-sm text-gray-600 leading-relaxed">${q.breakdown}</div>
+                </div>
+            `;
+            
+            expArea.classList.remove('hidden');
+            document.getElementById('question-translation').classList.remove('hidden');
+            document.querySelectorAll('.option-trans').forEach(el => el.classList.remove('hidden'));
+            document.querySelectorAll('.btn-option').forEach(btn => btn.disabled = true);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${Math.round((correctAnswers/30)*100)}%`;
+            document.getElementById('correct-count').innerText = correctAnswers;
+            document.getElementById('wrong-count').innerText = wrongAnswers;
+        }
+
+        function hintTranslate() {
+            document.getElementById('question-translation').classList.toggle('hidden');
+        }
+
+        function hintFiftyFifty() {
+            const q = questions[currentQuestionIndex];
+            const btns = document.querySelectorAll('.btn-option');
+            let indices = [0, 1, 2, 3].filter(i => i !== q.ans);
+            indices.sort(() => Math.random() - 0.5);
+            
+            indices.slice(0, 2).forEach(idx => {
+                btns[idx].style.opacity = '0.2';
+                btns[idx].disabled = true;
+            });
+            document.getElementById('fifty-fifty').disabled = true;
+            document.getElementById('fifty-fifty').classList.add('opacity-50');
+        }
+
+        function hintTranslateOptions() {
+            document.querySelectorAll('.option-trans').forEach(el => el.classList.toggle('hidden'));
+        }
+
+        function speakCurrentQuestion() {
+            const q = questions[currentQuestionIndex];
+            const cleanText = q.q.replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ');
+            speak(cleanText);
+        }
+
+        function speak(text) {
+            const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+            const audio = new Audio(googleTtsUrl);
+            
+            audio.play().catch(() => {
+                const msg = new SpeechSynthesisUtterance();
+                msg.text = text;
+                msg.lang = 'ko-KR';
+                window.speechSynthesis.speak(msg);
+            });
+        }
+
+        function reviewMode() {
+            currentQuestionIndex = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            renderReviewQuestion();
+        }
+
+        function renderReviewQuestion() {
+            renderQuestion();
+            const q = questions[currentQuestionIndex];
+            const userAns = userAnswers[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.btn-option');
+            
+            if (userAns === q.ans) {
+                buttons[userAns].classList.add('correct');
+            } else {
+                if (userAns !== undefined) buttons[userAns].classList.add('wrong');
+                buttons[q.ans].classList.add('correct');
+            }
+            
+            showFullExplanation();
+            
+            const nextBtn = document.querySelector('#explanation-area button');
+            if (currentQuestionIndex === questions.length - 1) {
+                nextBtn.innerText = "បញ្ចប់ការពិនិត្យ";
+                nextBtn.onclick = showResult;
+            } else {
+                nextBtn.innerText = "សំណួរបន្ទាប់ (Review Mode)";
+                nextBtn.onclick = () => {
+                    currentQuestionIndex++;
+                    renderReviewQuestion();
+                };
+            }
+        }
+
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
